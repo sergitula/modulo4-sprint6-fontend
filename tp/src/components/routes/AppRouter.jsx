@@ -4,13 +4,16 @@ import { MovieCreate } from "../views/MovieCreate"
 import { MovieEdit } from "../views/MovieEdit"
 import { MovieDetail } from "../views/MovieDetail"
 import Login from "../views/Login";
+import Register from "../views/Register";
 import PrivateRoute from "./PrivateRoute";
+
 
 export const AppRouter = () => {
     return (
         <Routes>
             {/* Ruta pública */}
             <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
             {/* Redirección inicial */}
             <Route path="/" element={<Navigate to="/movies" replace />} />

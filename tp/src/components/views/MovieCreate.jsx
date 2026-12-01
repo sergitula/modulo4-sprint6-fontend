@@ -2,7 +2,8 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { createMovie } from "../../services/moviesApi";
-
+import { useAuthContext } from "../../contexts/AuthContext";
+import { can } from "../../utils/permissions";
 
 export const MovieCreate = () => {
 
@@ -12,6 +13,12 @@ export const MovieCreate = () => {
         formState: { errors, isSubmitting },
     } = useForm();
     const navigate = useNavigate();
+
+    //Chequeo si se escribe la URL a mano
+    const { user } = useAuthContext();
+    if (!can(user, "update:movies")) {
+        return <Navigate to="/movies" replace />;
+    }
 
     const onSubmit = async (data) => {
         try {
@@ -27,10 +34,9 @@ export const MovieCreate = () => {
     const inputBaseClass =
         "w-full rounded-lg border bg-surface-low px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-muted/60 transition-colors duration-150 focus:outline-none focus:ring-1";
     const getInputClass = (hasError) =>
-        `${inputBaseClass} ${
-            hasError
-                ? "border-error focus:border-error focus:ring-error"
-                : "border-on-surface/15 focus:border-primary focus:ring-primary"
+        `${inputBaseClass} ${hasError
+            ? "border-error focus:border-error focus:ring-error"
+            : "border-on-surface/15 focus:border-primary focus:ring-primary"
         }`;
 
     return (

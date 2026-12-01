@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { getMovies } from "../../services/moviesApi"
+import { useAuthContext } from "../../contexts/AuthContext";
+import { can } from "../../utils/permissions";
 
 const ratingBadgeClasses = {
     ATP: "border-atp-border bg-atp-bg/95 text-atp-text",
@@ -13,7 +15,7 @@ export const MovieList = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
-
+    const { user } = useAuthContext();
 
     useEffect(() => {
         const cargarPeliculas = async () => {
@@ -61,13 +63,15 @@ export const MovieList = () => {
                 <h1 className="font-display text-[28px] leading-[34px] tracking-[-0.5px] sm:text-4xl lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.8px] font-bold text-on-surface text-balance">
                     Catálogo
                 </h1>
-                <button
-                    type="button"
-                    onClick={() => navigate("/movies/create")}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer w-full sm:w-auto"
-                >
-                    [+] Agregar película
-                </button>
+                {can(user, "create:movies") && (
+                    <button
+                        type="button"
+                        onClick={() => navigate("/movies/create")}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer w-full sm:w-auto"
+                    >
+                        [+] Agregar película
+                    </button>
+                )}
             </div>
             {/* Tarjetas */}
 

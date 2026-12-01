@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router";
 import { toast } from "react-toastify";
 import { deleteMovie, getMovieById } from "../../services/moviesApi";
 import ConfirmModal from "../ui/ConfirmModal";
+import { useAuthContext } from "../../contexts/AuthContext";
+import { can } from "../../utils/permissions";
 
 const ratingBadgeClasses = {
     ATP: "border-atp-border bg-atp-bg text-atp-text",
@@ -18,6 +20,7 @@ export const MovieDetail = () => {
     const [error, setError] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [showModal, setShowModal] = useState(false);
+    const { user } = useAuthContext();
 
     useEffect(() => {
         const cargarPelicula = async () => {
@@ -135,22 +138,26 @@ export const MovieDetail = () => {
                         </p>
 
                         <div className="flex flex-wrap items-center gap-3 pt-2">
-                            <button
-                                type="button"
-                                onClick={() => navigate(`/movies/${id}/edit`)}
-                                className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface/85 backdrop-blur-sm px-6 py-2.5 text-sm font-semibold text-on-surface transition-colors duration-150 ease-out hover:border-on-surface/30 hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/40 cursor-pointer"
-                            >
-                                Editar
-                            </button>
+                            {can(user, "update:movies") && (
+                                <button
+                                    type="button"
+                                    onClick={() => navigate(`/movies/${id}/edit`)}
+                                    className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface/85 backdrop-blur-sm px-6 py-2.5 text-sm font-semibold text-on-surface transition-colors duration-150 ease-out hover:border-on-surface/30 hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/40 cursor-pointer"
+                                >
+                                    Editar
+                                </button>
+                            )}
 
-                            <button
-                                type="button"
-                                onClick={() => setShowModal(true)}
-                                disabled={deleting}
-                                className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-error/40 bg-error-bg/90 backdrop-blur-sm px-6 py-2.5 text-sm font-semibold text-error-text transition-colors duration-150 ease-out hover:bg-error hover:text-white hover:border-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                            >
-                                Eliminar
-                            </button>
+                            {can(user, "delete:movies") && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowModal(true)}
+                                    disabled={deleting}
+                                    className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-error/40 bg-error-bg/90 backdrop-blur-sm px-6 py-2.5 text-sm font-semibold text-error-text transition-colors duration-150 ease-out hover:bg-error hover:text-white hover:border-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                >
+                                    Eliminar
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuthContext } from "../../contexts/AuthContext";
 
 const Navbar = () => {
-    const { user, logout } = useAuth();
+    const { user, logout } = useAuthContext();
 
     return (
         <header className="sticky top-0 z-50 border-b border-on-surface/10 bg-background/90 backdrop-blur-md">
@@ -22,19 +22,25 @@ const Navbar = () => {
                         Catálogo
                     </Link>
                 </div>
-
-                {user && (
-                    <div className="flex items-center gap-3">
+                {user ? (
+                    <div className="flex items-center gap-4">
                         <span className="text-sm text-zinc-300">
-                            {user.username || user.email}
+                            Hola, <strong>{user.username || user.email}</strong> ({user.role})
                         </span>
                         <button
                             onClick={logout}
-                            className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1.5 rounded transition cursor-pointer"
+                            className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1.5 rounded cursor-pointer"
                         >
                             Cerrar sesión
                         </button>
                     </div>
+                ) : (
+                    <Link
+                        to="/login"
+                        className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1.5 rounded"
+                    >
+                        Iniciar sesión
+                    </Link>
                 )}
             </nav>
         </header>

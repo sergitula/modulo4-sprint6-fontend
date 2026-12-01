@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, Link } from 'react-router';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuthContext } from '../../contexts/AuthContext';
 
 const Login = () => {
-    const { user, login } = useAuth();
+    const { user, login } = useAuthContext();
     const navigate = useNavigate();
 
     const [email, setEmail] = useState('');
