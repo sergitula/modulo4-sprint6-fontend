@@ -1,8 +1,8 @@
 import { api } from "./axiosInstance";
 
 // GET - todas las películas
-export async function getMovies() {
-    const { data } = await api.get("/movies");
+export async function getMovies(params = {}) {
+    const { data } = await api.get("/movies", { params });
     return data;
 }
 
@@ -29,5 +29,12 @@ export async function deleteMovie(id) {
     const { data } = await api.delete(`/movies/${id}`);
     return data;
 }
+
+//SYNC - sincronizar 20 paginas API
+
+export const syncMovies = async () => {
+    const { data } = await api.post("/movies/sync");
+    return data;
+};
 
 

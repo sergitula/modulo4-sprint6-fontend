@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { getMovies } from "../../services/moviesApi"
+import { getMovies, syncMovies } from "../../services/moviesApi";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { can } from "../../utils/permissions";
+import { toast } from "react-toastify";
+
 
 const ratingBadgeClasses = {
     ATP: "border-atp-border bg-atp-bg/95 text-atp-text",
@@ -16,21 +18,65 @@ export const MovieList = () => {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
     const { user } = useAuthContext();
+    const [syncing, setSyncing] = useState(false);
+
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [total, setTotal] = useState(0);
+    const [search, setSearch] = useState("");
+    const [genre, setGenre] = useState("");
+    const [ageRating, setAgeRating] = useState("");
+
+
+    const cargarPeliculas = async (paginaActual = page) => {
+        try {
+            const data = await getMovies({
+                page: paginaActual,
+                limit: 12,
+                search,
+                genre,
+                ageRating,
+            });
+            setMovies(data.movies);
+            setTotalPages(data.totalPages);
+            setTotal(data.total);
+        } catch (err) {
+            console.error(err);
+            setError("No pudimos cargar el catálogo de películas.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const cargarPeliculas = async () => {
-            try {
-                const data = await getMovies();
-                setMovies(data);
-            } catch (err) {
-                console.error(err);
-                setError("No pudimos cargar el catálogo de películas.");
-            } finally {
-                setLoading(false);
-            }
-        };
-        cargarPeliculas();
-    }, []);
+        cargarPeliculas(page);
+    }, [page, genre, ageRating]);
+
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        if (page === 1) {
+            cargarPeliculas(1);
+        } else {
+            setPage(1); // Al cambiar page a 1, el useEffect hace la búsqueda solo
+        }
+    };
+
+
+    const handleSync = async () => {
+        setSyncing(true);
+        try {
+            const result = await syncMovies();
+            toast.success(result.message || "Catálogo sincronizado correctamente");
+            await cargarPeliculas();
+        } catch (err) {
+            console.error("Error al sincronizar:", err);
+            toast.error(err.response?.data?.error || "No se pudo sincronizar el catálogo");
+        } finally {
+            setSyncing(false);
+        }
+    };
+
 
     if (loading) {
         return (
@@ -63,6 +109,20 @@ export const MovieList = () => {
                 <h1 className="font-display text-[28px] leading-[34px] tracking-[-0.5px] sm:text-4xl lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.8px] font-bold text-on-surface text-balance">
                     Catálogo
                 </h1>
+
+                {/* BOTON DE SYNC */}
+                {can(user, "delete:movies") && (
+                    <button
+                        type="button"
+                        onClick={handleSync}
+                        disabled={syncing}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface-high px-5 py-2.5 text-sm font-semibold text-on-surface transition-colors duration-150 hover:border-on-surface/30 hover:bg-outline disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer w-full sm:w-auto"
+                    >
+                        {syncing ? "Sincronizando..." : "↻ Sincronizar catálogo"}
+                    </button>
+                )}
+
+                {/* BOTON DE AGREGAR */}
                 {can(user, "create:movies") && (
                     <button
                         type="button"
@@ -73,6 +133,63 @@ export const MovieList = () => {
                     </button>
                 )}
             </div>
+
+
+            {/* Barra de búsqueda y filtros */}
+            <div className="flex flex-col md:flex-row gap-3 mb-6">
+                <form onSubmit={handleSearch} className="flex flex-1 gap-2">
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Buscar por título..."
+                        className="flex-1 rounded-lg border border-on-surface/15 bg-surface px-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                    <button
+                        type="submit"
+                        className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover cursor-pointer"
+                    >
+                        Buscar
+                    </button>
+                </form>
+
+                <select
+                    value={genre}
+                    onChange={(e) => {
+                        setGenre(e.target.value);
+                        setPage(1);
+                    }}
+                    className="rounded-lg border border-on-surface/15 bg-surface px-4 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none"
+                >
+                    <option value="">Todos los géneros</option>
+                    <option value="Acción">Acción</option>
+                    <option value="Aventura">Aventura</option>
+                    <option value="Animación">Animación</option>
+                    <option value="Comedia">Comedia</option>
+                    <option value="Crimen">Crimen</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Fantasía">Fantasía</option>
+                    <option value="Terror">Terror</option>
+                    <option value="Ciencia ficción">Ciencia ficción</option>
+                    <option value="Suspenso">Suspenso</option>
+                </select>
+
+                <select
+                    value={ageRating}
+                    onChange={(e) => {
+                        setAgeRating(e.target.value);
+                        setPage(1);
+                    }}
+                    className="rounded-lg border border-on-surface/15 bg-surface px-4 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none"
+                >
+                    <option value="">Todas las edades</option>
+                    <option value="ATP">ATP</option>
+                    <option value="+13">+13</option>
+                    <option value="+18">+18</option>
+                </select>
+            </div>
+
+
             {/* Tarjetas */}
 
             {movies.length === 0 ? (
@@ -113,6 +230,50 @@ export const MovieList = () => {
                             </div>
                         </article>
                     ))}
+                </div>
+            )}
+
+
+            {/* Paginador */}
+            {totalPages > 1 && (
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-on-surface/10">
+                    <p className="text-sm text-on-surface-muted tabular-nums">
+                        Mostrando página <span className="font-semibold text-on-surface">{page}</span> de{" "}
+                        <span className="font-semibold text-on-surface">{totalPages}</span> ({total} películas)
+                    </p>
+
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            disabled={page <= 1}
+                            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                            className="rounded-lg border border-on-surface/15 bg-surface-high px-4 py-2 text-sm font-semibold text-on-surface transition hover:bg-outline disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                            ← Anterior
+                        </button>
+
+                        <select
+                            value={page}
+                            onChange={(e) => setPage(Number(e.target.value))}
+                            aria-label="Seleccionar página"
+                            className="rounded-lg border border-on-surface/15 bg-surface px-3 py-2 text-sm font-semibold text-on-surface focus:border-primary focus:outline-none cursor-pointer"
+                        >
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                                <option key={num} value={num}>
+                                    Pág. {num}
+                                </option>
+                            ))}
+                        </select>
+
+                        <button
+                            type="button"
+                            disabled={page >= totalPages}
+                            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+                            className="rounded-lg border border-on-surface/15 bg-surface-high px-4 py-2 text-sm font-semibold text-on-surface transition hover:bg-outline disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                            Siguiente →
+                        </button>
+                    </div>
                 </div>
             )}
 
