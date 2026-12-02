@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "react-toastify";
 import { getMovieById, updateMovie } from "../../services/moviesApi";
-import { useAuthContext } from "../../contexts/AuthContext";
+import { useAuthContext } from "../../context/AuthContext";
 import { can } from "../../utils/permissions";
 
 export const MovieEdit = () => {

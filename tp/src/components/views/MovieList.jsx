@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { getMovies, syncMovies } from "../../services/moviesApi";
-import { useAuthContext } from "../../contexts/AuthContext";
+import { useAuthContext } from "../../context/AuthContext";
 import { can } from "../../utils/permissions";
 import { toast } from "react-toastify";
 

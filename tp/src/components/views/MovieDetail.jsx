@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { toast } from "react-toastify";
 import { deleteMovie, getMovieById } from "../../services/moviesApi";
 import ConfirmModal from "../ui/ConfirmModal";
-import { useAuthContext } from "../../contexts/AuthContext";
+import { useAuthContext } from "../../context/AuthContext";
 import { can } from "../../utils/permissions";
 
 const ratingBadgeClasses = {

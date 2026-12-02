@@ -1,7 +1,18 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    /* Colores base y superficies */
+    /* MODO CLARO (por defecto, cuando NO hay clase .dark) */
+    --color-background: #f4f4f8;
+    --color-surface-low: #ececf2;
+    --color-surface: #ffffff;
+    --color-surface-high: #e4e4ec;
+    --color-on-surface: #111118;
+    --color-on-surface-muted: #52525b;
+    --color-outline: #d4d4d8;
+    --color-outline-subtle: #e4e4e7;
+
+    /* Colores base y superficies
     --color-background: #0a0a0f;
     --color-surface-low: #0f0f16;
     --color-surface: #13131b;
@@ -9,7 +20,7 @@
     --color-on-surface: #f4f4f5;
     --color-on-surface-muted: #a1a1aa;
     --color-outline: #2e2e3a;
-    --color-outline-subtle: #1e1e28;
+    --color-outline-subtle: #1e1e28; */
 
     /* Acento y error */
     --color-primary: #e50914;
@@ -37,8 +48,39 @@
     --font-mono: "Source Code Pro", monospace;
 }
 
+
+.dark {
+    --color-background: #0a0a0f;
+    --color-surface-low: #0f0f16;
+    --color-surface: #13131b;
+    --color-surface-high: #1c1c28;
+    --color-on-surface: #f4f4f5;
+    --color-on-surface-muted: #a1a1aa;
+    --color-outline: #2e2e3a;
+    --color-outline-subtle: #1e1e28;
+
+    --color-error-bg: #3f0d12;
+    --color-error-text: #fecaca;
+
+    --color-atp-bg: #0f2e22;
+    --color-atp-text: #6ee7b7;
+    --color-atp-border: #1f5e45;
+
+    --color-r13-bg: #2e210a;
+    --color-r13-text: #fcd34d;
+    --color-r13-border: #6b4c14;
+
+    --color-r18-bg: #3b0a0e;
+    --color-r18-text: #fca5a5;
+    --color-r18-border: #88131d;
+}
+
 @layer base {
     html {
+        color-scheme: light;
+    }
+
+    html.dark {
         color-scheme: dark;
     }
 

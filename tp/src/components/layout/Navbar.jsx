@@ -1,8 +1,10 @@
 import { Link } from "react-router";
-import { useAuthContext } from "../../contexts/AuthContext";
+import { useAuthContext } from "../../context/AuthContext";
+import { useThemeContext } from "../../context/ThemeContext"
 
 const Navbar = () => {
     const { user, logout } = useAuthContext();
+    const { modoOscuro, setModoOscuro } = useThemeContext();
 
     return (
         <header className="sticky top-0 z-50 border-b border-on-surface/10 bg-background/90 backdrop-blur-md">
@@ -22,6 +24,16 @@ const Navbar = () => {
                         Catálogo
                     </Link>
                 </div>
+
+                <button
+                    type="button"
+                    onClick={() => setModoOscuro(!modoOscuro)}
+                    className="rounded-lg border border-on-surface/15 bg-surface-high px-3 py-1.5 text-sm font-medium text-on-surface transition hover:bg-outline cursor-pointer"
+                    title="Cambiar tema"
+                >
+                    {modoOscuro ? "☀️ Claro" : "🌙 Oscuro"}
+                </button>
+
                 {user ? (
                     <div className="flex items-center gap-4">
                         <span className="text-sm text-zinc-300">
@@ -42,6 +54,7 @@ const Navbar = () => {
                         Iniciar sesión
                     </Link>
                 )}
+
             </nav>
         </header>
     )
