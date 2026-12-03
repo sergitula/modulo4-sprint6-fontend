@@ -60,9 +60,10 @@ export const MovieEdit = () => {
     const inputBaseClass =
         "w-full rounded-lg border bg-surface-low px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-muted/60 transition-colors duration-150 focus:outline-none focus:ring-1";
     const getInputClass = (hasError) =>
-        `${inputBaseClass} ${hasError
-            ? "border-error focus:border-error focus:ring-error"
-            : "border-on-surface/15 focus:border-primary focus:ring-primary"
+        `${inputBaseClass} ${
+            hasError
+                ? "border-error focus:border-error focus:ring-error"
+                : "border-on-surface/15 focus:border-primary focus:ring-primary"
         }`;
 
     if (loading) {
@@ -75,9 +76,14 @@ export const MovieEdit = () => {
 
     return (
         <section className="w-full max-w-2xl mx-auto rounded-xl border border-on-surface/10 bg-surface p-5 sm:p-8">
-            <h1 className="font-display text-2xl sm:text-[32px] sm:leading-[38px] font-bold tracking-tight text-on-surface pb-5 sm:pb-6 mb-6 border-b border-on-surface/10">
-                Editar película
-            </h1>
+            <header className="mb-6 sm:mb-8 border-b border-on-surface/10 pb-5 sm:pb-6 flex flex-col gap-1.5">
+                <h1 className="font-display text-2xl sm:text-[32px] sm:leading-[38px] font-bold tracking-tight text-on-surface">
+                    Editar película
+                </h1>
+                <p className="text-sm text-on-surface-muted text-pretty">
+                    Actualizá los datos de la ficha técnica y guardá los cambios en el catálogo.
+                </p>
+            </header>
 
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 sm:gap-6">
                 <div className="flex flex-col gap-1.5">
@@ -184,14 +190,7 @@ export const MovieEdit = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row-reverse sm:items-center sm:justify-start gap-3 pt-5 sm:pt-6 border-t border-on-surface/10">
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto"
-                    >
-                        {isSubmitting ? "Guardando..." : "Guardar cambios"}
-                    </button>
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-5 sm:pt-6 border-t border-on-surface/10">
                     <button
                         type="button"
                         onClick={() => navigate(`/movies/${id}`)}
@@ -199,8 +198,15 @@ export const MovieEdit = () => {
                     >
                         Cancelar
                     </button>
+                    <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto"
+                    >
+                        {isSubmitting ? "Guardando..." : "Guardar cambios"}
+                    </button>
                 </div>
             </form>
         </section>
-    )
-}
+    );
+};

@@ -1,17 +1,15 @@
-
-
 const Footer = () => {
     const apiUrl = `${import.meta.env.VITE_API_URL}/movies`;
     return (
         <footer className="border-t border-on-surface/10 bg-surface-low">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="shrink-0">
-                    <span className="font-display text-lg font-semibold tracking-tight text-on-surface">
+                    <span className="font-display text-lg font-bold tracking-tight text-on-surface">
                         NODOCINE
                     </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-on-surface-muted text-center leading-relaxed">
+                <p className="text-xs sm:text-sm text-on-surface-muted text-center leading-relaxed text-pretty">
                     Catálogo CRUD desarrollado con{" "}
                     <a
                         href="https://mockapi.io/"
@@ -21,10 +19,10 @@ const Footer = () => {
                     >
                         MockAPI
                     </a>
-                    . © 2026 · Nodo Tecnológico · Tula Sergio Ruben
+                    {" · © 2026 · Nodo Tecnológico · Tula Sergio Ruben"}
                 </p>
 
-                <nav className="shrink-0">
+                <nav className="shrink-0" aria-label="Enlace a la API">
                     <a
                         href={apiUrl}
                         target="_blank"
@@ -36,7 +34,7 @@ const Footer = () => {
                 </nav>
             </div>
         </footer>
-    )
-}
+    );
+};
 
-export default Footer
+export default Footer;

@@ -74,7 +74,6 @@ export const MovieDetail = () => {
         }
     };
 
-
     if (loading) {
         return (
             <div className="flex justify-center items-center py-24">
@@ -85,7 +84,7 @@ export const MovieDetail = () => {
 
     if (error || !movie) {
         return (
-            <div className="flex flex-col items-center justify-center py-16 px-5 gap-4 text-center rounded-xl border border-on-surface/10 bg-surface max-w-md mx-auto">
+            <div className="flex flex-col items-center justify-center py-14 px-5 gap-4 text-center rounded-xl border border-on-surface/10 bg-surface max-w-md mx-auto">
                 <p className="text-error-text text-base sm:text-lg font-medium">
                     {error || "No se encontró la película."}
                 </p>
@@ -100,8 +99,6 @@ export const MovieDetail = () => {
         );
     }
 
-
-
     return (
         <section className="relative w-full">
             {/* Imagen de portada translúcida de fondo */}
@@ -115,66 +112,93 @@ export const MovieDetail = () => {
                     className="h-full w-full object-cover object-center opacity-35 sm:opacity-45 blur-[2px] scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-background/65" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/25 to-background/65" />
             </div>
 
             <div className="relative z-10">
-                <button
-                    type="button"
-                    onClick={() => navigate("/movies")}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface/85 backdrop-blur-sm px-4 py-2 text-sm font-semibold text-on-surface transition-colors duration-150 ease-out hover:border-on-surface/30 hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/40 cursor-pointer mb-6 sm:mb-8"
-                >
-                    ← Volver
-                </button>
+                {/* Botón superior Volver */}
+                <div className="mb-6 sm:mb-8">
+                    <button
+                        type="button"
+                        onClick={() => navigate("/movies")}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface/85 backdrop-blur-sm px-4 py-2 text-sm font-semibold text-on-surface transition-colors duration-150 ease-out hover:border-on-surface/30 hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/40 cursor-pointer"
+                    >
+                        ← Volver
+                    </button>
+                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
-                    <div className="md:col-span-5 lg:col-span-4 w-full max-w-[280px] sm:max-w-[320px] md:max-w-none mx-auto md:mx-0 overflow-hidden rounded-xl border border-on-surface/15 bg-surface shadow-2xl">
+                {/* Layout en 2 columnas sobre el backdrop */}
+                <article className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+                    {/* Columna izquierda: Póster grande */}
+                    <div className="md:col-span-5 lg:col-span-4 w-full max-w-[260px] sm:max-w-[300px] md:max-w-none mx-auto md:mx-0 overflow-hidden rounded-xl border border-on-surface/15 bg-surface shadow-2xl">
                         <img
                             src={movie.poster}
-                            alt={movie.title}
+                            alt={`Póster oficial de ${movie.title}`}
                             className="w-full aspect-[2/3] object-cover block"
                         />
                     </div>
 
+                    {/* Columna derecha: Título, metadatos, sinopsis y acciones */}
                     <div className="md:col-span-7 lg:col-span-8 flex flex-col gap-5 sm:gap-6 min-w-0">
                         <div className="flex flex-col gap-3 sm:gap-4 border-b border-on-surface/15 pb-5 sm:pb-6">
                             <h1 className="font-display text-[28px] leading-[34px] tracking-[-0.5px] sm:text-4xl lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.8px] font-bold text-on-surface text-balance break-words">
-                                {movie.title}
+                                {movie.title}{" "}
+                                <span className="text-on-surface-muted font-normal tabular-nums">
+                                    ({movie.year})
+                                </span>
                             </h1>
-                            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm sm:text-base text-on-surface-muted tabular-nums">
-                                <span>{movie.genre}</span>
-                                <span aria-hidden="true">•</span>
-                                <span>{movie.year}</span>
-                                <span aria-hidden="true">•</span>
+
+                            {/* Fila de metadatos */}
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:text-base tabular-nums">
                                 <span
-                                    className={`inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${ratingBadgeClasses[movie.ageRating] ||
+                                    role="status"
+                                    className={`inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${
+                                        ratingBadgeClasses[movie.ageRating] ||
                                         "border-outline bg-surface-high text-on-surface"
-                                        }`}
+                                    }`}
                                 >
                                     {movie.ageRating}
                                 </span>
+                                <span aria-hidden="true" className="text-on-surface-muted">•</span>
+                                <span className="text-on-surface font-medium">{movie.genre}</span>
+                                <span aria-hidden="true" className="text-on-surface-muted">•</span>
+                                <span className="text-on-surface-muted">{movie.year}</span>
+                            </div>
+                        </div>
+
+                        {/* Sinopsis completa */}
+                        <div className="flex flex-col gap-2">
+                            <h2 className="text-xs sm:text-sm font-semibold text-on-surface-muted uppercase tracking-wider">
+                                Sinopsis
+                            </h2>
+                            <p className="text-sm sm:text-base leading-relaxed text-on-surface/95 max-w-prose text-pretty break-words">
+                                {movie.description}
                             </p>
                         </div>
 
-                        <p className="text-sm sm:text-base leading-relaxed text-on-surface/90 max-w-prose text-pretty break-words">
-                            {movie.description}
-                        </p>
-
-
-
-
-
-                        <div className="flex flex-wrap items-center gap-3 pt-2">
-
+                        {/* Barra de acciones */}
+                        <div className="flex flex-col min-[420px]:flex-row flex-wrap items-stretch min-[420px]:items-center gap-3 pt-2">
                             <button
                                 type="button"
                                 onClick={handleToggleFavorito}
-                                className={`inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${enLista
-                                    ? "bg-primary text-white hover:bg-primary-hover"
-                                    : "border border-on-surface/15 bg-surface/85 backdrop-blur-sm text-on-surface hover:border-on-surface/30 hover:bg-surface-high"
-                                    }`}
+                                className={`inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
+                                    enLista
+                                        ? "bg-primary text-white hover:bg-primary-hover"
+                                        : "border border-on-surface/15 bg-surface/85 backdrop-blur-sm text-on-surface hover:border-on-surface/30 hover:bg-surface-high"
+                                }`}
                             >
-                                <span>{enLista ? "❤️" : "🤍"}</span>
+                                <svg
+                                    className="h-[18px] w-[18px] shrink-0"
+                                    viewBox="0 0 24 24"
+                                    fill={enLista ? "currentColor" : "none"}
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                                </svg>
                                 <span>{enLista ? "En Mi Lista" : "Agregar a Mi Lista"}</span>
                             </button>
 
@@ -182,9 +206,12 @@ export const MovieDetail = () => {
                                 <button
                                     type="button"
                                     onClick={() => navigate(`/movies/${id}/edit`)}
-                                    className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface/85 backdrop-blur-sm px-6 py-2.5 text-sm font-semibold text-on-surface transition-colors duration-150 ease-out hover:border-on-surface/30 hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/40 cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface/85 backdrop-blur-sm px-5 py-2.5 text-sm font-semibold text-on-surface transition-colors duration-150 ease-out hover:border-on-surface/30 hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/40 cursor-pointer"
                                 >
-                                    Editar
+                                    <svg className="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                                    </svg>
+                                    <span>Editar</span>
                                 </button>
                             )}
 
@@ -193,14 +220,19 @@ export const MovieDetail = () => {
                                     type="button"
                                     onClick={() => setShowModal(true)}
                                     disabled={deleting}
-                                    className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-error/40 bg-error-bg/90 backdrop-blur-sm px-6 py-2.5 text-sm font-semibold text-error-text transition-colors duration-150 ease-out hover:bg-error hover:text-white hover:border-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-error/40 bg-error-bg/90 backdrop-blur-sm px-5 py-2.5 text-sm font-semibold text-error-text transition-colors duration-150 ease-out hover:bg-error hover:text-white hover:border-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                 >
-                                    Eliminar
+                                    <svg className="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M3 6h18" />
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                    </svg>
+                                    <span>Eliminar</span>
                                 </button>
                             )}
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
 
             <ConfirmModal
@@ -213,7 +245,6 @@ export const MovieDetail = () => {
             >
                 ¿Seguro que querés eliminar <strong className="text-on-surface">"{movie.title}"</strong>? Esta acción no se puede deshacer.
             </ConfirmModal>
-
         </section>
-    )
-}
+    );
+};

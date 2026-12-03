@@ -6,7 +6,6 @@ import { useAuthContext } from "../../context/AuthContext";
 import { can } from "../../utils/permissions";
 
 export const MovieCreate = () => {
-
     const {
         register,
         handleSubmit,
@@ -34,16 +33,22 @@ export const MovieCreate = () => {
     const inputBaseClass =
         "w-full rounded-lg border bg-surface-low px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-muted/60 transition-colors duration-150 focus:outline-none focus:ring-1";
     const getInputClass = (hasError) =>
-        `${inputBaseClass} ${hasError
-            ? "border-error focus:border-error focus:ring-error"
-            : "border-on-surface/15 focus:border-primary focus:ring-primary"
+        `${inputBaseClass} ${
+            hasError
+                ? "border-error focus:border-error focus:ring-error"
+                : "border-on-surface/15 focus:border-primary focus:ring-primary"
         }`;
 
     return (
         <section className="w-full max-w-2xl mx-auto rounded-xl border border-on-surface/10 bg-surface p-5 sm:p-8">
-            <h1 className="font-display text-2xl sm:text-[32px] sm:leading-[38px] font-bold tracking-tight text-on-surface pb-5 sm:pb-6 mb-6 border-b border-on-surface/10">
-                Agregar película
-            </h1>
+            <header className="mb-6 sm:mb-8 border-b border-on-surface/10 pb-5 sm:pb-6 flex flex-col gap-1.5">
+                <h1 className="font-display text-2xl sm:text-[32px] sm:leading-[38px] font-bold tracking-tight text-on-surface">
+                    Agregar película
+                </h1>
+                <p className="text-sm text-on-surface-muted text-pretty">
+                    Completá la ficha técnica para registrar un nuevo título en el catálogo.
+                </p>
+            </header>
 
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 sm:gap-6">
                 <div className="flex flex-col gap-1.5">
@@ -54,7 +59,7 @@ export const MovieCreate = () => {
                         id="title"
                         className={getInputClass(errors.title)}
                         {...register("title", { required: "El título es obligatorio" })}
-                        placeholder="Ej: Matrix"
+                        placeholder="Ej: El Origen"
                     />
                     {errors.title && (
                         <p className="text-xs font-medium text-error-text mt-0.5">{errors.title.message}</p>
@@ -70,7 +75,7 @@ export const MovieCreate = () => {
                         rows={4}
                         className={`${getInputClass(errors.description)} min-h-[110px] resize-y`}
                         {...register("description", { required: "La sinopsis es obligatoria" })}
-                        placeholder="Breve descripción..."
+                        placeholder="Escribí una breve descripción de la película..."
                     />
                     {errors.description && (
                         <p className="text-xs font-medium text-error-text mt-0.5">{errors.description.message}</p>
@@ -91,7 +96,7 @@ export const MovieCreate = () => {
                                 message: "Debe ser una URL válida (http:// o https://)",
                             },
                         })}
-                        placeholder="https://..."
+                        placeholder="https://imagen.tmdb.org/t/p/w500/poster.jpg"
                     />
                     {errors.poster && (
                         <p className="text-xs font-medium text-error-text mt-0.5">{errors.poster.message}</p>
@@ -128,7 +133,7 @@ export const MovieCreate = () => {
                                 min: { value: 1888, message: "Año inválido" },
                                 max: { value: 2030, message: "Año inválido" },
                             })}
-                            placeholder="Ej: 1999"
+                            placeholder="Ej: 2010"
                         />
                         {errors.year && (
                             <p className="text-xs font-medium text-error-text mt-0.5">{errors.year.message}</p>
@@ -155,14 +160,7 @@ export const MovieCreate = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row-reverse sm:items-center sm:justify-start gap-3 pt-5 sm:pt-6 border-t border-on-surface/10">
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto"
-                    >
-                        {isSubmitting ? "Creando..." : "Crear película"}
-                    </button>
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-5 sm:pt-6 border-t border-on-surface/10">
                     <button
                         type="button"
                         onClick={() => navigate("/movies")}
@@ -170,8 +168,15 @@ export const MovieCreate = () => {
                     >
                         Volver
                     </button>
+                    <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto"
+                    >
+                        {isSubmitting ? "Creando..." : "Crear película"}
+                    </button>
                 </div>
             </form>
         </section>
-    )
-}
+    );
+};

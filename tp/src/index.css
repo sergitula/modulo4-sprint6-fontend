@@ -26,21 +26,21 @@
     --color-primary: #e50914;
     --color-primary-hover: #b20710;
     --color-error: #dc2626;
-    --color-error-bg: #3f0d12;
-    --color-error-text: #fecaca;
+    --color-error-bg: #fee2e2;
+    --color-error-text: #b91c1c;
 
-    /* Badges de clasificación (ageRating) */
-    --color-atp-bg: #0f2e22;
-    --color-atp-text: #6ee7b7;
-    --color-atp-border: #1f5e45;
+    /* Badges de clasificación (ageRating) — modo claro */
+    --color-atp-bg: #ecfdf5;
+    --color-atp-text: #047857;
+    --color-atp-border: #a7f3d0;
 
-    --color-r13-bg: #2e210a;
-    --color-r13-text: #fcd34d;
-    --color-r13-border: #6b4c14;
+    --color-r13-bg: #fffbeb;
+    --color-r13-text: #b45309;
+    --color-r13-border: #fde68a;
 
-    --color-r18-bg: #3b0a0e;
-    --color-r18-text: #fca5a5;
-    --color-r18-border: #88131d;
+    --color-r18-bg: #fef2f2;
+    --color-r18-text: #b91c1c;
+    --color-r18-border: #fecaca;
 
     /* Tipografías */
     --font-display: "Instrument Sans", sans-serif;
