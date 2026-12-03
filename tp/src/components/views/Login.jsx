@@ -9,18 +9,23 @@ const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [recienLogueado, setRecienLogueado] = useState(false);
 
     // Si ya está logueado, redirige al inicio
-    if (user) return <Navigate to="/" replace />;
+    if (user) {
+        return <Navigate to={recienLogueado ? '/profiles' : '/movies'} replace />;
+    }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        setRecienLogueado(true);
 
         const response = await login(email, password);
         if (response) {
-            navigate('/');
+            navigate('/profiles', { replace: true });
         } else {
+            setRecienLogueado(false)
             setError('Email o contraseña incorrectos');
         }
     };

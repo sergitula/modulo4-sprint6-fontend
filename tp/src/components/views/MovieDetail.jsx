@@ -5,6 +5,7 @@ import { deleteMovie, getMovieById } from "../../services/moviesApi";
 import ConfirmModal from "../ui/ConfirmModal";
 import { useAuthContext } from "../../context/AuthContext";
 import { can } from "../../utils/permissions";
+import { useProfileContext } from "../../context/ProfileContext";
 
 const ratingBadgeClasses = {
     ATP: "border-atp-border bg-atp-bg text-atp-text",
@@ -21,6 +22,8 @@ export const MovieDetail = () => {
     const [deleting, setDeleting] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const { user } = useAuthContext();
+    const { activeProfile, isInWatchlist, toggleWatchlist } = useProfileContext();
+    const enLista = movie ? isInWatchlist(movie._id) : false;
 
     useEffect(() => {
         const cargarPelicula = async () => {
@@ -53,6 +56,25 @@ export const MovieDetail = () => {
         }
     };
 
+    const handleToggleFavorito = async () => {
+        if (!activeProfile) {
+            toast.warning("Elegí un perfil primero para guardar favoritos");
+            return;
+        }
+
+        try {
+            const agregada = await toggleWatchlist(movie._id);
+            toast.success(
+                agregada
+                    ? `"${movie.title}" agregada a Mi Lista`
+                    : `"${movie.title}" quitada de Mi Lista`
+            );
+        } catch {
+            toast.error("Error al actualizar Mi Lista");
+        }
+    };
+
+
     if (loading) {
         return (
             <div className="flex justify-center items-center py-24">
@@ -77,6 +99,7 @@ export const MovieDetail = () => {
             </div>
         );
     }
+
 
 
     return (
@@ -137,7 +160,24 @@ export const MovieDetail = () => {
                             {movie.description}
                         </p>
 
+
+
+
+
                         <div className="flex flex-wrap items-center gap-3 pt-2">
+
+                            <button
+                                type="button"
+                                onClick={handleToggleFavorito}
+                                className={`inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${enLista
+                                    ? "bg-primary text-white hover:bg-primary-hover"
+                                    : "border border-on-surface/15 bg-surface/85 backdrop-blur-sm text-on-surface hover:border-on-surface/30 hover:bg-surface-high"
+                                    }`}
+                            >
+                                <span>{enLista ? "❤️" : "🤍"}</span>
+                                <span>{enLista ? "En Mi Lista" : "Agregar a Mi Lista"}</span>
+                            </button>
+
                             {can(user, "update:movies") && (
                                 <button
                                     type="button"

@@ -10,17 +10,22 @@ const Register = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [recienRegistrado, setRecienRegistrado] = useState(false);
 
-    if (user) return <Navigate to="/movies" replace />;
+    if (user) {
+        return <Navigate to={recienRegistrado ? "/profiles" : "/movies"} replace />;
+    }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+        setRecienRegistrado(true);
 
         const response = await register(username, email, password);
         if (response) {
-            navigate("/movies");
+            navigate("/profiles", { replace: true });
         } else {
+            setRecienRegistrado(false);
             setError("No se pudo crear la cuenta. Verificá si el usuario o email ya existen.");
         }
     };
