@@ -4,7 +4,7 @@ import { getMovies, syncMovies } from "../../services/moviesApi";
 import { useAuthContext } from "../../context/AuthContext";
 import { can } from "../../utils/permissions";
 import { toast } from "react-toastify";
-
+import { useProfileContext } from "../../context/ProfileContext";
 
 const ratingBadgeClasses = {
     ATP: "border-atp-border bg-atp-bg/95 text-atp-text",
@@ -26,6 +26,9 @@ export const MovieList = () => {
     const [search, setSearch] = useState("");
     const [genre, setGenre] = useState("");
     const [ageRating, setAgeRating] = useState("");
+    const { activeProfile, isInWatchlist, toggleWatchlist } = useProfileContext();
+    const esInfantil = Boolean(activeProfile?.isChild);
+    const effectiveAgeRating = esInfantil ? "ATP" : ageRating;
 
 
     const cargarPeliculas = async (paginaActual = page) => {
@@ -35,7 +38,7 @@ export const MovieList = () => {
                 limit: 12,
                 search,
                 genre,
-                ageRating,
+                ageRating: effectiveAgeRating,
             });
             setMovies(data.movies);
             setTotalPages(data.totalPages);
@@ -48,10 +51,17 @@ export const MovieList = () => {
         }
     };
 
+    // Si cambia el perfil entre adulto e infantil, volvemos a la página 1
+    useEffect(() => {
+        setPage(1);
+        if (!esInfantil) {
+            setAgeRating("");
+        }
+    }, [esInfantil]);
+
     useEffect(() => {
         cargarPeliculas(page);
-    }, [page, genre, ageRating]);
-
+    }, [page, genre, effectiveAgeRating]);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -77,6 +87,26 @@ export const MovieList = () => {
         }
     };
 
+    const handleToggleFavorito = async (e, movie) => {
+        e.preventDefault(); // evita que abra el detalle de la película
+        e.stopPropagation();
+
+        if (!activeProfile) {
+            toast.warning("Elegí un perfil primero para guardar favoritos");
+            return;
+        }
+
+        try {
+            const agregada = await toggleWatchlist(movie._id);
+            toast.success(
+                agregada
+                    ? `"${movie.title}" agregada a Mi Lista`
+                    : `"${movie.title}" quitada de Mi Lista`
+            );
+        } catch {
+            toast.error("Error al actualizar Mi Lista");
+        }
+    };
 
     if (loading) {
         return (
@@ -175,18 +205,21 @@ export const MovieList = () => {
                 </select>
 
                 <select
-                    value={ageRating}
+                    value={effectiveAgeRating}
                     onChange={(e) => {
                         setAgeRating(e.target.value);
                         setPage(1);
                     }}
-                    className="rounded-lg border border-on-surface/15 bg-surface px-4 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none"
+                    disabled={esInfantil}
+                    title={esInfantil ? "Modo infantil activo: solo contenido ATP" : "Filtrar por edad"}
+                    className="rounded-lg border border-on-surface/15 bg-surface px-4 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     <option value="">Todas las edades</option>
                     <option value="ATP">ATP</option>
                     <option value="+13">+13</option>
                     <option value="+18">+18</option>
                 </select>
+
             </div>
 
 
@@ -228,6 +261,17 @@ export const MovieList = () => {
                                     {movie.genre} • {movie.year}
                                 </p>
                             </div>
+
+
+                            <button
+                                type="button"
+                                onClick={(e) => handleToggleFavorito(e, movie)}
+                                aria-label={isInWatchlist(movie._id) ? "Quitar de Mi Lista" : "Agregar a Mi Lista"}
+                                title={isInWatchlist(movie._id) ? "Quitar de Mi Lista" : "Agregar a Mi Lista"}
+                                className="absolute top-2.5 left-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm text-lg transition hover:scale-110 hover:bg-black/80 cursor-pointer"
+                            >
+                                {isInWatchlist(movie._id) ? "❤️" : "🤍"}
+                            </button>
                         </article>
                     ))}
                 </div>

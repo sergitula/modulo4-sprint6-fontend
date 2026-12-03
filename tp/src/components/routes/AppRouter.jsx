@@ -6,7 +6,7 @@ import { MovieDetail } from "../views/MovieDetail"
 import Login from "../views/Login";
 import Register from "../views/Register";
 import PrivateRoute from "./PrivateRoute";
-
+import ProfilesPage from "../views/Profiles";
 
 export const AppRouter = () => {
     return (
@@ -14,6 +14,8 @@ export const AppRouter = () => {
             {/* Ruta pública */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/profiles" element={<ProfilesPage />} />
+
 
             {/* Redirección inicial */}
             <Route path="/" element={<Navigate to="/movies" replace />} />
@@ -57,13 +59,5 @@ export const AppRouter = () => {
         </Routes>
 
 
-        // <Routes>
-        //     <Route path="/" element={<Navigate to="/movies" replace />} />
-        //     <Route path="/movies" element={<MovieList />} />
-        //     <Route path="/movies/create" element={<MovieCreate />} />
-        //     <Route path="/movies/:id" element={<MovieDetail />} />
-        //     <Route path="/movies/:id/edit" element={<MovieEdit />} />
-        //     <Route path="*" element={<Navigate to="/movies" replace />} />
-        // </Routes>
     )
 }

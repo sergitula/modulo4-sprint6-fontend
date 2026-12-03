@@ -7,6 +7,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ThemeProvider } from "./context/ThemeContext";
+import { ProfileProvider } from "./context/ProfileContext.jsx"
 
 createRoot(document.getElementById('root')).render(
 
@@ -14,8 +15,10 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
-          <App />
-          <ToastContainer position="top-right" autoClose={3000} theme="dark" />
+          <ProfileProvider>
+            <App />
+            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
+          </ProfileProvider>
         </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>
