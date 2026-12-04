@@ -17,7 +17,7 @@ createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <ProfileProvider>
             <App />
-            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
+            <ToastContainer position="top-right" style={{ top: "4.5rem" }} autoClose={3000} theme="dark" />
           </ProfileProvider>
         </AuthProvider>
       </ThemeProvider>
