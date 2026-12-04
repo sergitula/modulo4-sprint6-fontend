@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useProfileContext } from "../../context/ProfileContext";
+import ConfirmModal from "../ui/ConfirmModal";
 
 const AVATARES = ["🎬", "🍿", "🦊", "🧸", "🚀", "🎮", "🦄", "😎"];
 
@@ -25,6 +26,9 @@ export default function ProfilesPage() {
     const [isChild, setIsChild] = useState(false);
     const [avatar, setAvatar] = useState("🎬");
     const [guardando, setGuardando] = useState(false);
+
+    const [perfilAEliminar, setPerfilAEliminar] = useState(null);
+    const [eliminando, setEliminando] = useState(false);
 
     const abrirCrear = () => {
         setEditandoId(null);
@@ -71,15 +75,18 @@ export default function ProfilesPage() {
         }
     };
 
-    const handleEliminar = async (perfil) => {
-        const confirmar = window.confirm(`¿Eliminar el perfil "${perfil.name}"?`);
-        if (!confirmar) return;
+    const handleEliminar = async () => {
+        if (!perfilAEliminar) return;
 
+        setEliminando(true);
         try {
-            await deleteProfile(perfil._id);
+            await deleteProfile(perfilAEliminar._id);
             toast.success("Perfil eliminado");
+            setPerfilAEliminar(null);
         } catch {
             toast.error("No se pudo eliminar el perfil");
+        } finally {
+            setEliminando(false);
         }
     };
 
@@ -161,8 +168,8 @@ export default function ProfilesPage() {
                                         type="button"
                                         onClick={() => setAvatar(emoji)}
                                         className={`h-10 w-10 rounded-lg text-xl flex items-center justify-center border transition-all duration-150 cursor-pointer ${avatar === emoji
-                                                ? "border-primary bg-primary/15 ring-1 ring-primary scale-105"
-                                                : "border-on-surface/15 bg-surface-low hover:border-on-surface/30 hover:bg-surface-high"
+                                            ? "border-primary bg-primary/15 ring-1 ring-primary scale-105"
+                                            : "border-on-surface/15 bg-surface-low hover:border-on-surface/30 hover:bg-surface-high"
                                             }`}
                                     >
                                         {emoji}
@@ -232,8 +239,8 @@ export default function ProfilesPage() {
                             <article
                                 key={perfil._id}
                                 className={`rounded-xl border p-5 sm:p-6 bg-surface transition-all duration-250 ease-out hover:-translate-y-1 flex flex-col justify-between ${esActivo
-                                        ? "border-primary ring-1 ring-primary/40"
-                                        : "border-on-surface/10 hover:border-on-surface/25"
+                                    ? "border-primary ring-1 ring-primary/40"
+                                    : "border-on-surface/10 hover:border-on-surface/25"
                                     }`}
                             >
                                 {/* Zona clickeable para seleccionar */}
@@ -250,8 +257,8 @@ export default function ProfilesPage() {
                                     </h3>
                                     <span
                                         className={`mt-2 inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${perfil.isChild
-                                                ? "bg-atp-bg text-atp-text border-atp-border"
-                                                : "bg-surface-high text-on-surface-muted border-on-surface/10"
+                                            ? "bg-atp-bg text-atp-text border-atp-border"
+                                            : "bg-surface-high text-on-surface-muted border-on-surface/10"
                                             }`}
                                     >
                                         {perfil.isChild ? "Infantil (ATP)" : "Adulto"}
@@ -272,7 +279,7 @@ export default function ProfilesPage() {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => handleEliminar(perfil)}
+                                        onClick={() => setPerfilAEliminar(perfil)}
                                         className="flex-1 inline-flex items-center justify-center rounded-lg border border-error/40 bg-error-bg/80 py-2 text-xs font-semibold text-error-text transition-colors duration-150 hover:bg-error hover:text-white hover:border-error cursor-pointer"
                                     >
                                         Eliminar
@@ -283,6 +290,17 @@ export default function ProfilesPage() {
                     })}
                 </div>
             )}
+            <ConfirmModal
+                isOpen={Boolean(perfilAEliminar)}
+                title="Eliminar perfil"
+                confirmText="Sí, eliminar"
+                loading={eliminando}
+                onCancel={() => setPerfilAEliminar(null)}
+                onConfirm={handleEliminar}
+            >
+                ¿Seguro que querés eliminar el perfil{" "}
+                <strong className="text-on-surface">"{perfilAEliminar?.name}"</strong>? Se perderá su lista personal y esta acción no se puede deshacer.
+            </ConfirmModal>
         </section>
     );
 }
