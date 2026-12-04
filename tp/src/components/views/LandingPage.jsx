@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-
-const HERO_IMAGES = [
-    "/images/img1.webp",
-    "/images/img2.webp",
-    "/images/img3.webp",
-    "/images/img4.webp",
-    "/images/img5.webp",
-];
+import { HERO_IMAGES } from "../constants/heroImages";
 
 export const LandingPage = () => {
     const [currentIndex, setCurrentIndex] = useState(0);

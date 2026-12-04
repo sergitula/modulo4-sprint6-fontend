@@ -5,6 +5,7 @@ import { useAuthContext } from "../../context/AuthContext";
 import { can } from "../../utils/permissions";
 import { toast } from "react-toastify";
 import { useProfileContext } from "../../context/ProfileContext";
+import ConfirmModal from "../ui/ConfirmModal";
 
 const ratingBadgeClasses = {
     ATP: "border-atp-border bg-atp-bg/95 text-atp-text",
@@ -19,7 +20,7 @@ export const MovieList = () => {
     const navigate = useNavigate();
     const { user } = useAuthContext();
     const [syncing, setSyncing] = useState(false);
-
+    const [showSyncModal, setShowSyncModal] = useState(false);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [total, setTotal] = useState(0);
@@ -28,7 +29,9 @@ export const MovieList = () => {
     const [ageRating, setAgeRating] = useState("");
     const { activeProfile, isInWatchlist, toggleWatchlist } = useProfileContext();
     const esInfantil = Boolean(activeProfile?.isChild);
-    const effectiveAgeRating = esInfantil ? "ATP" : ageRating;
+    const effectiveAgeRating = esInfantil ? "ATP" : ageRating;;
+
+
 
     const cargarPeliculas = async (paginaActual = page) => {
         try {
@@ -77,6 +80,7 @@ export const MovieList = () => {
             const result = await syncMovies();
             toast.success(result.message || "Catálogo sincronizado correctamente");
             await cargarPeliculas();
+            setShowSyncModal(false);
         } catch (err) {
             console.error("Error al sincronizar:", err);
             toast.error(err.response?.data?.error || "No se pudo sincronizar el catálogo");
@@ -148,7 +152,7 @@ export const MovieList = () => {
                         {can(user, "delete:movies") && (
                             <button
                                 type="button"
-                                onClick={handleSync}
+                                onClick={() => setShowSyncModal(true)}
                                 disabled={syncing}
                                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-on-surface/15 bg-surface px-4 py-2.5 text-sm font-semibold text-on-surface transition-colors duration-150 hover:border-on-surface/30 hover:bg-surface-high disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/40 cursor-pointer"
                             >
@@ -293,9 +297,8 @@ export const MovieList = () => {
                                         onClick={(e) => handleToggleFavorito(e, movie)}
                                         aria-label={favorita ? "Quitar de Mi Lista" : "Agregar a Mi Lista"}
                                         title={favorita ? "Quitar de Mi Lista" : "Agregar a Mi Lista"}
-                                        className={`absolute top-2.5 left-2.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/70 backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
-                                            favorita ? "text-primary" : "text-white"
-                                        }`}
+                                        className={`absolute top-2.5 left-2.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/70 backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${favorita ? "text-primary" : "text-white"
+                                            }`}
                                     >
                                         <svg
                                             className="h-[17px] w-[17px]"
@@ -312,10 +315,9 @@ export const MovieList = () => {
                                     </button>
                                     <span
                                         role="status"
-                                        className={`absolute top-2.5 right-2.5 inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold backdrop-blur-sm ${
-                                            ratingBadgeClasses[movie.ageRating] ||
+                                        className={`absolute top-2.5 right-2.5 inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold backdrop-blur-sm ${ratingBadgeClasses[movie.ageRating] ||
                                             "border-outline bg-surface-high/90 text-on-surface"
-                                        }`}
+                                            }`}
                                     >
                                         {movie.ageRating}
                                     </span>
@@ -377,6 +379,18 @@ export const MovieList = () => {
                     </div>
                 </div>
             )}
+
+            <ConfirmModal
+                isOpen={showSyncModal}
+                title="Sincronizar catálogo con TMDB"
+                confirmText="Sí, sincronizar"
+                loading={syncing}
+                onCancel={() => setShowSyncModal(false)}
+                onConfirm={handleSync}
+            >
+                ¿Querés importar y actualizar las películas desde la API de{" "}
+                <strong className="text-on-surface">TMDB</strong>? Este proceso puede tardar unos segundos.
+            </ConfirmModal>
         </section>
     );
 };

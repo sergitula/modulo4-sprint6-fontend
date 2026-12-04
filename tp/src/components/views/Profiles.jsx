@@ -160,11 +160,10 @@ export default function ProfilesPage() {
                                         key={emoji}
                                         type="button"
                                         onClick={() => setAvatar(emoji)}
-                                        className={`h-10 w-10 rounded-lg text-xl flex items-center justify-center border transition-all duration-150 cursor-pointer ${
-                                            avatar === emoji
+                                        className={`h-10 w-10 rounded-lg text-xl flex items-center justify-center border transition-all duration-150 cursor-pointer ${avatar === emoji
                                                 ? "border-primary bg-primary/15 ring-1 ring-primary scale-105"
                                                 : "border-on-surface/15 bg-surface-low hover:border-on-surface/30 hover:bg-surface-high"
-                                        }`}
+                                            }`}
                                     >
                                         {emoji}
                                     </button>
@@ -232,11 +231,10 @@ export default function ProfilesPage() {
                         return (
                             <article
                                 key={perfil._id}
-                                className={`rounded-xl border p-5 sm:p-6 bg-surface transition-all duration-250 ease-out hover:-translate-y-1 flex flex-col justify-between ${
-                                    esActivo
+                                className={`rounded-xl border p-5 sm:p-6 bg-surface transition-all duration-250 ease-out hover:-translate-y-1 flex flex-col justify-between ${esActivo
                                         ? "border-primary ring-1 ring-primary/40"
                                         : "border-on-surface/10 hover:border-on-surface/25"
-                                }`}
+                                    }`}
                             >
                                 {/* Zona clickeable para seleccionar */}
                                 <button
@@ -251,11 +249,10 @@ export default function ProfilesPage() {
                                         {perfil.name}
                                     </h3>
                                     <span
-                                        className={`mt-2 inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${
-                                            perfil.isChild
+                                        className={`mt-2 inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${perfil.isChild
                                                 ? "bg-atp-bg text-atp-text border-atp-border"
                                                 : "bg-surface-high text-on-surface-muted border-on-surface/10"
-                                        }`}
+                                            }`}
                                     >
                                         {perfil.isChild ? "Infantil (ATP)" : "Adulto"}
                                     </span>

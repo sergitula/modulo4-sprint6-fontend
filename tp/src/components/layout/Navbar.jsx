@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { useAuthContext } from "../../context/AuthContext";
 import { useThemeContext } from "../../context/ThemeContext";
 import { useProfileContext } from "../../context/ProfileContext";
+import { can } from "../../utils/permissions";
 import useToggle from "../../hooks/useToggle";
 import ListPanel from "../ui/ListPanel";
 
@@ -53,6 +54,15 @@ const Navbar = () => {
                             >
                                 Nosotros
                             </Link>
+                            {can(user, "delete:movies") && (
+                                <Link
+                                    to="/users"
+                                    onClick={toggleMenu}
+                                    className="rounded-lg px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-high transition-colors duration-150"
+                                >
+                                    Usuarios
+                                </Link>
+                            )}
                         </nav>
                     </div>
 
@@ -122,6 +132,9 @@ const Navbar = () => {
                             </button>
 
                         )}
+
+
+
 
                         {/* Usuario y Cerrar / Iniciar sesión (lg+) */}
                         <div className="hidden lg:flex items-center gap-2.5 pl-2.5 border-l border-on-surface/10">

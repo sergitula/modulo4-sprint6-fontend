@@ -9,6 +9,7 @@ import Login from "../views/Login";
 import Register from "../views/Register";
 import PrivateRoute from "./PrivateRoute";
 import ProfilesPage from "../views/Profiles";
+import UsersAdmin from "../views/UsersAdmin";
 
 export const AppRouter = () => {
     return (
@@ -20,6 +21,14 @@ export const AppRouter = () => {
             <Route path="/register" element={<Register />} />
 
             {/* Rutas protegidas */}
+            <Route
+                path="/users"
+                element={
+                    <PrivateRoute>
+                        <UsersAdmin />
+                    </PrivateRoute>
+                }
+            />
             <Route
                 path="/profiles"
                 element={
